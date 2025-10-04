@@ -1,2 +1,74 @@
-/models/saved/
-.idea
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Model files (large files)
+models/saved/
+*.h5
+*.pb
+*.tflite
+*.ckpt
+
+# Data directories
+data/
+*.csv
+!PokeDex/Pokemon\ Info.csv
+
+# Scraped images
+scraped_images/
+
+# Captured images from app
+app/capture/*.png
+app/capture/*.jpg
+
+# Logs
+*.log
+debug.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.bak

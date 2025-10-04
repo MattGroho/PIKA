@@ -1,11 +1,11 @@
 import matplotlib.pyplot as plt
 
 from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Conv2D, MaxPool2D , Flatten
+from tensorflow.keras.layers import Dense, Conv2D, MaxPool2D, Flatten
 from tensorflow.keras.callbacks import ModelCheckpoint
 from tensorflow.keras.layers import Dropout
 from tensorflow.keras.layers import BatchNormalization
-from tensorflow.python.keras.optimizer_v2.gradient_descent import SGD
+from tensorflow.keras.optimizers import SGD
 
 
 class AlexNet:
@@ -39,7 +39,7 @@ class AlexNet:
         model.add(Dense(self.train_gen.num_classes, activation='softmax'))
 
         model.compile(loss='categorical_crossentropy',
-                      optimizer=SGD(lr=0.001),
+                      optimizer=SGD(learning_rate=0.001),
                       metrics=['accuracy'])
         model.summary()
 

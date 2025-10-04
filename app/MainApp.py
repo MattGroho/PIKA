@@ -5,10 +5,15 @@ from kivy.uix.screenmanager import ScreenManager
 from kivymd.uix.list import OneLineAvatarListItem, IconLeftWidget
 from kivymd.uix.screen import Screen
 from kivymd.app import MDApp
+import os
 
 from helper import val_to_key, preprocess_img
 
-Window.size = (300, 500)
+try:
+    from config import APP_CONFIG, CAPTURE_DIR, POKEDEX_IMAGES_DIR
+    Window.size = APP_CONFIG['window_size']
+except ImportError:
+    Window.size = (300, 500)
 
 screen_helper = """
 ScreenManager:
@@ -57,7 +62,7 @@ ScreenManager:
                 id: image
                 pos_hint: {"x":0, "y":0.25}
                 keep_ratio: True
-                source: "/Users/handw/PycharmProjects/PIKA/PokeDex/images/bulbasaur.jpg"
+                source: ""
             Label:
                 id: name
                 pos_hint: {"x":0, "y":-0.05}
@@ -208,7 +213,14 @@ class MainApp(MDApp):
         self.root.current = screen
 
     def capture(self, *args):
-        save_dir = 'C:/Users/handw/PycharmProjects/PIKA/app/capture/1.png'
+        # Use configured capture directory
+        try:
+            save_dir = str(CAPTURE_DIR / '1.png')
+        except:
+            # Fallback if config not available
+            save_dir = os.path.join(os.path.dirname(__file__), 'capture', '1.png')
+            os.makedirs(os.path.dirname(save_dir), exist_ok=True)
+
         self.root.get_screen('cam').ids.camera.export_to_png(save_dir)
         print("Saved capture image to %s" % save_dir)
 

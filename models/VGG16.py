@@ -41,7 +41,7 @@ class VGG16:
         model.add(Dense(units=self.train_gen.num_classes, activation="softmax"))
 
         model.compile(
-            optimizer=Adam(lr=0.001),
+            optimizer=Adam(learning_rate=0.001),
             loss='categorical_crossentropy',
             metrics=['accuracy']
         )

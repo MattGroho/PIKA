@@ -1,24 +1,29 @@
 import json
+from pathlib import Path
 
 
 class PokeDex:
-    def __init__(self, lang):
-
+    def __init__(self, lang, pokedex_dir=None):
         self.lang = lang
         self.f_names = None
         self.pkmn = None
 
+        # Use provided directory or default to PokeDex folder in project root
+        if pokedex_dir is None:
+            # Get the directory where this file is located
+            self.pokedex_dir = Path(__file__).parent.absolute()
+        else:
+            self.pokedex_dir = Path(pokedex_dir)
+
         self.prep_data()
 
     def prep_data(self):
-        pokedex_dir = "/Users/handw/PycharmProjects/PIKA/PokeDex/"
-
         # Load folder names
-        with open(pokedex_dir + 'f_names.json') as f:
+        with open(self.pokedex_dir / 'f_names.json') as f:
             self.f_names = json.load(f)
 
         # Load appropriate language file
-        with open(pokedex_dir + self.lang + '.json') as f:
+        with open(self.pokedex_dir / f'{self.lang}.json') as f:
             self.pkmn = json.load(f)
 
     # Return all folder names

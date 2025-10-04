@@ -41,7 +41,7 @@ class VGG16_IN:
 
         # Compile model
         model.compile(
-            optimizer=Adam(lr=0.001),
+            optimizer=Adam(learning_rate=0.001),
             loss='categorical_crossentropy',
             metrics=['accuracy']
         )

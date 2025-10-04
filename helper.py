@@ -8,10 +8,17 @@ from PIL import Image
 from skimage import measure
 from sklearn.metrics import accuracy_score
 
-# Define final variable(s)
-fix_glare = True    # True if applying glare "fix", false if not
-save_updated_images = True  # Whether or not to save preprocessed images for viewing
-mask_type = 1   # 1 if using create_mask_v1, 2 if using create_mask_v2 (different approaches to calculating white values)
+# Import preprocessing config
+try:
+    from config import PREPROCESSING_CONFIG
+    fix_glare = PREPROCESSING_CONFIG['fix_glare']
+    save_updated_images = PREPROCESSING_CONFIG['save_updated_images']
+    mask_type = PREPROCESSING_CONFIG['mask_type']
+except ImportError:
+    # Fallback to defaults if config not available
+    fix_glare = True
+    save_updated_images = False
+    mask_type = 1
 
 def val_to_key(dict, val):
   '''
@@ -25,15 +32,26 @@ def val_to_key(dict, val):
   return list(dict.keys())[val]
 
 
-def convert_file_names(pokedex, max_pkmn):
-    dir = "C:/Users/handw/Desktop/test/pokemon-organized"
+def convert_file_names(pokedex, max_pkmn, base_dir):
+    """
+    Convert file names in a directory to numbered format.
+
+    Args:
+        pokedex: PokeDex instance
+        max_pkmn: Maximum number of pokemon to process
+        base_dir: Base directory containing pokemon folders
+    """
     for pkmn in pokedex.all_f_names()[:max_pkmn]:
-        pkmn_dir = dir + '/' + pkmn
+        pkmn_dir = os.path.join(base_dir, pkmn)
+        if not os.path.exists(pkmn_dir):
+            print(f"Warning: Directory not found: {pkmn_dir}")
+            continue
         counter = 0
         for img in sorted(os.listdir(pkmn_dir)):
-            pkmn_img_file = pkmn_dir + '/' + img
-            os.rename(pkmn_img_file, pkmn_dir + '/' + str(counter) + pkmn_img_file[-4:])
-            print(pkmn_img_file)
+            pkmn_img_file = os.path.join(pkmn_dir, img)
+            new_name = os.path.join(pkmn_dir, str(counter) + pkmn_img_file[-4:])
+            os.rename(pkmn_img_file, new_name)
+            print(f"Renamed: {pkmn_img_file} -> {new_name}")
             counter += 1
 
 ##### EDA #####
@@ -74,24 +92,44 @@ def show_fact_pred(model, ml):
     plt.show()
 
 
-def get_image_counts(pokedex, max_pkmn):
-    dir = "C:/Users/handw/Desktop/pkmn"
+def get_image_counts(pokedex, max_pkmn, data_dir):
+    """
+    Get image counts for each pokemon.
+
+    Args:
+        pokedex: PokeDex instance
+        max_pkmn: Maximum number of pokemon to count
+        data_dir: Directory containing pokemon image folders
+
+    Returns:
+        Tuple of (pokemon_names, image_counts)
+    """
     pkmn_array = pokedex.all_f_names()[:max_pkmn]
     count_array = []
     for pkmn in pkmn_array:
-        pkmn_dir = dir + '/' + pkmn
-        counter = 0
-        for img in sorted(os.listdir(pkmn_dir)):
-            counter += 1
-
+        pkmn_dir = os.path.join(data_dir, pkmn)
+        if not os.path.exists(pkmn_dir):
+            count_array.append(0)
+            continue
+        counter = len([f for f in os.listdir(pkmn_dir) if os.path.isfile(os.path.join(pkmn_dir, f))])
         count_array.append(counter)
 
     return pkmn_array, count_array
 
 
-def plot_image_counts(pokedex, max_pkmn):
-    pkmn_array, count_array = get_image_counts(pokedex, max_pkmn)
+def plot_image_counts(pokedex, max_pkmn, data_dir):
+    """
+    Plot image counts for each pokemon.
+
+    Args:
+        pokedex: PokeDex instance
+        max_pkmn: Maximum number of pokemon to plot
+        data_dir: Directory containing pokemon image folders
+    """
+    pkmn_array, count_array = get_image_counts(pokedex, max_pkmn, data_dir)
     sns.barplot(x=pkmn_array, y=count_array)
+    plt.xticks(rotation=90)
+    plt.tight_layout()
 
 
 ### END OF EDA ###
